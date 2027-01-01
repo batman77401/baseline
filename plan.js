@@ -12,6 +12,8 @@ const PEAK=TOP/STEP;
 const bulkFrom=p=>p.bulk===false?null:add(p.end,1),build=(p,k)=>{const b=bulkFrom(p);return!!b&&k>=b},bulkWeek=(p,k)=>Math.floor(gap(bulkFrom(p),k)/7)+1,BWEEKS=26,BKM=6,BDAYS=[1,2,4,5];
 const last=p=>p.bulk===false?p.end:add(p.end,BWEEKS*7),daysOn=(p,k)=>build(p,k)?p.days2||BDAYS:p.days;
 function km(p,k){if(k<p.from)return 0;if(build(p,k))return BKM;const s=stage(p,week(p,k));if(s<=PEAK)return s*STEP;return D(k).getDay()===6?TOP:12}
+// steps a day: 5,000 in week 1, 10,000 for the month after, then 15,000. Building muscle goes back to 10,000
+const S10=7,S15=38,steps=(p,k)=>{const n=gap(p.from,k);return n<S10?5000:build(p,k)||n<S15?1e4:15e3};
 const peakWeek=p=>{let w=1;while(stage(p,w)<PEAK)w++;return w};
 const gym=(p,k)=>k>=p.from&&daysOn(p,k).includes(D(k).getDay());
 // Mifflin-St Jeor for rest, a sitting-day multiplier, then walking (about 0.5 kcal per kg per km on top) and lifting
@@ -27,5 +29,5 @@ function solve(p,lb,from){if(build(p,from))return bulk(p,lb,from);const n=gap(fr
 let a=500,b=6000;for(let i=0;i<30;i++){const m=(a+b)/2;sim(p,lb,from,m,n).at(-1).l>p.goal?b=m:a=m}const want=Math.floor(a/50)*50;return{k:Math.max(lo0,want),want,floor:want<lo0,n}}
 // first date the goal is reached at a given intake, looking up to 2 years ahead
 function reach(p,lb,from,K){const r=sim(p,lb,from,K,730).find(x=>x.l<=p.goal);return r?r.d:null}
-return{bulkFrom,build,bulkWeek,bulk,BWEEKS,BKM,last,daysOn,dk,D,add,gap,KG,TOP,STEP,PEAK,week,stage,km,peakWeek,gym,bmr,burn,walkKcal,floor,sim,solve,reach}})();
+return{S10,S15,steps,bulkFrom,build,bulkWeek,bulk,BWEEKS,BKM,last,daysOn,dk,D,add,gap,KG,TOP,STEP,PEAK,week,stage,km,peakWeek,gym,bmr,burn,walkKcal,floor,sim,solve,reach}})();
 if(typeof module!=='undefined')module.exports=Plan;

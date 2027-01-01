@@ -18,7 +18,7 @@ const SLOT=['breakfast','lunch','dinner','snack'],by=Object.fromEntries(R.map(r=
 // the cheapest protein there is: about £1.50 per 100 g of protein, against over £3 for powder
 const POT={id:'pot',m:'shake',n:'Extra pot of yoghurt',min:1,how:['Have it after weights, or before bed.'],ing:[['yog',220]]};
 const SHAKE={id:'shake',m:'shake',n:'Protein shake with water',min:1,how:['Shake one scoop with cold water.'],ing:[['whey',30]]};
-const kc=ing=>ing.reduce((a,[i,g])=>a+F[i].k*g/100,0),pr=ing=>ing.reduce((a,[i,g])=>a+F[i].p*g/100,0);
+const kc=ing=>ing.reduce((a,[i,g])=>a+F[i].k*g/100,0),pr=ing=>ing.reduce((a,[i,g])=>a+F[i].p*g/100,0),cf=ing=>({c:ing.reduce((a,[i,g])=>a+F[i].c*g/100,0),f:ing.reduce((a,[i,g])=>a+F[i].f*g/100,0)});
 // whole eggs, slices and wraps; everything else to the nearest 5 g
 const scale=(ing,f)=>ing.map(([i,g])=>{const u=F[i].u;return[i,u?Math.max(1,Math.round(g*f/u))*u:g<12?Math.max(1,Math.round(g*f)):Math.max(5,Math.round(g*f/5)*5)]});
 const ids=(w,i,swap={},bud)=>Object.fromEntries(SLOT.map(s=>[s,by[swap[s]]?.m===s?swap[s]:(bud?BUD:WK)[(w-1)%4][s][i]]));
@@ -27,7 +27,7 @@ function dayMenu(w,i,K,P,swap,bud){const rs=Object.values(ids(w,i,swap,bud)).map
 // whole eggs and wraps leave a gap, so make it up with the plain filling stuff
 for(const i of['rice','potato','oats','pasta','noodle','yog','milk']){const g=K-best.reduce((a,x)=>a+kc(x),0);if(Math.abs(g)<20)break;const x=best.flat().find(y=>y[0]===i);if(x)x[1]=Math.max(Math.ceil(x[1]*.12)*5,Math.min(Math.floor(x[1]*.28)*5,Math.round((x[1]+g/F[i].k*100)/5)*5))}
 return best};
-let o=fit(rs,K),p=o.reduce((a,x)=>a+pr(x),0);const X=bud?{...POT,ing:[['yog',Math.round(Math.max(150,Math.min(350,(P-p)*12))/10)*10]]}:SHAKE,sh=p<P-(bud?4:12);if(sh)o=fit(rs,K-kc(X.ing));const out=rs.map((r,j)=>({slot:r.m,id:r.id,n:r.n,min:r.min,how:r.how,ing:o[j],k:kc(o[j]),p:pr(o[j])}));if(sh)out.push({slot:'shake',id:X.id,n:X.n,min:1,how:X.how,ing:X.ing,k:kc(X.ing),p:pr(X.ing)});
+let o=fit(rs,K),p=o.reduce((a,x)=>a+pr(x),0);const X=bud?{...POT,ing:[['yog',Math.round(Math.max(150,Math.min(350,(P-p)*12))/10)*10]]}:SHAKE,sh=p<P-(bud?4:12);if(sh)o=fit(rs,K-kc(X.ing));const out=rs.map((r,j)=>({slot:r.m,id:r.id,n:r.n,min:r.min,how:r.how,ing:o[j],k:kc(o[j]),p:pr(o[j]),...cf(o[j])}));if(sh)out.push({slot:'shake',id:X.id,n:X.n,min:1,how:X.how,ing:X.ing,k:kc(X.ing),p:pr(X.ing),...cf(X.ing)});
 return out}
 // what you buy: pack size in grams as sold, how much bought weight makes 1 g as eaten, price, keeps for weeks (1) or not
 const P={};`chicken|Chicken breast fillets|1000|1 kg|1.35|6.69|0|Meat and fish

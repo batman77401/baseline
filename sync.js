@@ -2,10 +2,10 @@
 // Keeps phone and computer the same through a private GitHub repo, and reads what the iPhone Shortcut sends.
 // The first half is plain data work with no page code, so it can be tested on its own.
 const Sync=(()=>{
-const LIST={w:['d'],walks:['id'],ses:['id']};
+const LIST={w:['d'],walks:['id'],ses:['id'],foods:['id']};
 // every saved thing gets its own address, so two devices can change different things and both survive
 function flat(S){const o={};if(S.p)o.p=S.p;for(const k in S.d)for(const f in S.d[k])if(S.d[k][f]!==undefined)o[`d|${k}|${f}`]=S.d[k][f];for(const l in LIST)for(const x of S[l]||[])o[`${l}|${x[LIST[l][0]]}`]=x;return o}
-function build(o,m){const S={v:1,p:null,d:{},w:[],walks:[],ses:[],m};for(const a in o){const[t,k,f]=a.split('|');if(t==='p')S.p=o[a];else if(t==='d')(S.d[k]=S.d[k]||{})[f]=o[a];else if(LIST[t])S[t].push(o[a])}for(const l in LIST)S[l].sort((a,b)=>{const q=LIST[l][0];return a[q]<b[q]?-1:1});return S}
+function build(o,m){const S={v:1,p:null,d:{},w:[],walks:[],ses:[],foods:[],m};for(const a in o){const[t,k,f]=a.split('|');if(t==='p')S.p=o[a];else if(t==='d')(S.d[k]=S.d[k]||{})[f]=o[a];else if(LIST[t])S[t].push(o[a])}for(const l in LIST)S[l].sort((a,b)=>{const q=LIST[l][0];return a[q]<b[q]?-1:1});return S}
 // note the time of anything added, changed or removed since last look
 function stamp(S,old,t=Date.now()){const n=flat(S),m=S.m=S.m||{},txt={};let ch=false;for(const a in n){txt[a]=JSON.stringify(n[a]);if(txt[a]!==old[a]){m[a]=t;ch=true}}for(const a in old)if(!(a in n)){m[a]=t;ch=true}return{txt,ch}}
 // newest change wins, item by item. A removal is a stamp with nothing behind it.
