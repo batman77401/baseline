@@ -15,12 +15,15 @@ const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' '),z2=n=>Str
 function when(s){s=String(s).toLowerCase();let y,mo,d,r;if(r=s.match(/(\d{4})-(\d\d)-(\d\d)/))[,y,mo,d]=r;else if(r=s.match(/(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})/)){y=r[3];d=r[1];mo=MON.indexOf(r[2])+1}else if(r=s.match(/([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/)){y=r[3];d=r[2];mo=MON.indexOf(r[1])+1}else if(r=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/))[,d,mo,y]=r;else return null;if(!(+mo>0))return null;
 const t=s.slice(r.index+r[0].length).match(/(\d{1,2})[:.](\d\d)(?:[:.]\d\d)?\s*([ap])?/);let h=t?+t[1]:0;if(t?.[3])h=h%12+(t[3]==='p'?12:0);return{k:`${y}-${z2(mo)}-${z2(d)}`,m:h*60+(t?+t[2]:0)}}
 const day0=k=>Math.round(Date.UTC(...k.split('-').map((x,i)=>i===1?x-1:+x))/864e5),abs=w=>day0(w.k)*1440+w.m,num=(s,lo,hi)=>{const r=String(s||'').replace(/(\d),(?=\d{3}(\D|$))/g,'$1').match(/\d+(\.\d+)?/);const v=r?+r[0]:NaN;return v>=lo&&v<=hi?v:null};
-function parse(text,sent){const o={},re=/^\s*(date|steps|distance|resting|hrv|sleep|start|end)\s*=/gim,t=String(text).replace(/[\u202f\u00a0]/g,' '),hit=[...t.matchAll(re)];hit.forEach((h,i)=>o[h[1].toLowerCase()]=t.slice(h.index+h[0].length,hit[i+1]?.index).trim());const now=when(o.date||'')||when(sent);if(!now)return null;const out={};
+function parse(text,sent){const o={},re=/^\s*(date|steps|distance|restingdate|resting|hrvdate|hrv|sleep|start|end)\s*=/gim,t=String(text).replace(/[\u202f\u00a0]/g,' '),hit=[...t.matchAll(re)];hit.forEach((h,i)=>o[h[1].toLowerCase()]=t.slice(h.index+h[0].length,hit[i+1]?.index).trim());const now=when(o.date||'')||when(sent);if(!now)return null;const out={};
 const st=num(o.steps,1,2e5);if(st)out.steps=Math.round(st);let km=num(o.distance,.01,200);
 // Health shows miles or km depending on the phone, and the number comes with no unit. Step length tells them apart.
 if(km&&st){if(km/st*1000<.52)km*=1.609344;out.km=Math.round(km*100)/100}
-const r=num(o.resting,25,150),h=num(o.hrv,3,300);if(r)out.rhr=Math.round(r);if(h)out.hrv=Math.round(h);
-const ln=s=>(s||'').split('\n').map(x=>x.trim()).filter(Boolean),a=ln(o.start).map(when),b=ln(o.end).map(when),v=ln(o.sleep);if(a.length&&a.length===b.length){let seg=a.map((x,i)=>x&&b[i]?{s:abs(x),e:abs(b[i]),v:v.length===a.length?v[i].toLowerCase():''}:null).filter(x=>x&&x.e>x.s&&x.e-x.s<1440).sort((x,y)=>x.s-y.s);
+const ln=s=>(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+// several days can arrive at once, so only a value dated today counts as today's
+const day=(v,d)=>{const a=ln(v),b=ln(d);if(!b.length)return a.length===1?a[0]:'';if(a.length!==b.length)return'';const i=b.findIndex(x=>when(x)?.k===now.k);return i<0?'':a[i]};
+const r=num(day(o.resting,o.restingdate),25,150),h=num(day(o.hrv,o.hrvdate),3,300);if(r)out.rhr=Math.round(r);if(h)out.hrv=Math.round(h);
+const a=ln(o.start).map(when),b=ln(o.end).map(when),v=ln(o.sleep);if(a.length&&a.length===b.length){let seg=a.map((x,i)=>x&&b[i]?{s:abs(x),e:abs(b[i]),v:v.length===a.length?v[i].toLowerCase():''}:null).filter(x=>x&&x.e>x.s&&x.e-x.s<1440).sort((x,y)=>x.s-y.s);
 const asleep=seg.filter(x=>!/awake|in ?bed/.test(x.v)),bl=[];for(const x of asleep){const l=bl.at(-1);if(l&&x.s-l.e<=90){l.n+=Math.max(0,x.e-Math.max(x.s,l.c));l.c=l.e=Math.max(l.e,x.e)}else bl.push({s:x.s,e:x.e,c:x.e,n:x.e-x.s})}
 // the longest stretch is the night, so a nap never counts as it
 const nt=bl.filter(x=>Math.floor(x.e/1440)===day0(now.k)).sort((x,y)=>y.n-x.n)[0];if(nt&&nt.n>=120){out.bed=((nt.s%1440)+1440)%1440;out.wake=nt.e%1440;out.asleep=nt.n}}
