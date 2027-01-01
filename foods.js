@@ -130,7 +130,7 @@ const R=[
 ['d6','dinner','Turkey burger and wedges','turkey 190,bun 60,ched 25,potato 280,oil 6,lett 30,tom 60',35,'Bake the wedges in the oil at 220C, 200C fan, for 30 minutes.|Shape the turkey into a patty with garlic and paprika. Fry for 5 minutes each side until cooked through.|Melt the cheese on top and stack it up.'],
 ['d7','dinner','Spaghetti bolognese','beef 170,pass 220,carrot 60,pasta 90,parm 10,onp 3',35,'Brown the mince, then add grated carrot, garlic and onion powder.|Add the passata and oregano. Simmer for 25 minutes.|Toss with the pasta and a splash of its water. Parmesan on top.'],
 ['d8','dinner','Sticky pork stir-fry','pork 210,noodle 80,pep 80,broc 100,carrot 50,soy 15,honey 10,oil 6',15,'Slice the pork thinly and fry it hard in the oil until cooked through.|Add the veg for 3 minutes.|Add noodles, soy, honey, ginger and garlic. Toss until glossy.'],
-['s1','snack','Banana protein shake','whey 30,milk 250,banana 110',2,'Blend it, or shake the protein and milk and eat the banana.'],
+['s1','snack','Banana protein shake','whey 30,milk 250,banana 110',2,'Blend it, or shake the protein and milk and eat the banana.|Add 5 g of creatine if you have not had it today.'],
 ['s2','snack','Yoghurt and berries','yog 250,berry 100,honey 8',2,'Bowl, spoon, done.'],
 ['s3','snack','Apple and peanut butter','apple 140,pb 25,yog 100',2,'Slice the apple and dip it.'],
 ['s4','snack','Cottage cheese crispbreads','crack 30,cott 200,tom 80',4,'Spread, slice, black pepper.'],

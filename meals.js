@@ -17,7 +17,7 @@ const BUD=[
 const SLOT=['breakfast','lunch','dinner','snack'],by=Object.fromEntries(R.map(r=>[r.id,r]));
 // the cheapest protein there is: about £1.50 per 100 g of protein, against over £3 for powder
 const POT={id:'pot',m:'shake',n:'Extra pot of yoghurt',min:1,how:['Have it after weights, or before bed.'],ing:[['yog',220]]};
-const SHAKE={id:'shake',m:'shake',n:'Protein shake with water',min:1,how:['Shake one scoop with cold water.'],ing:[['whey',30]]};
+const SHAKE={id:'shake',m:'shake',n:'Protein shake with water',min:1,how:['Shake one scoop with cold water.','Add 5 g of creatine if you have not had it today.'],ing:[['whey',30]]};
 const kc=ing=>ing.reduce((a,[i,g])=>a+F[i].k*g/100,0),pr=ing=>ing.reduce((a,[i,g])=>a+F[i].p*g/100,0),cf=ing=>({c:ing.reduce((a,[i,g])=>a+F[i].c*g/100,0),f:ing.reduce((a,[i,g])=>a+F[i].f*g/100,0)});
 // whole eggs, slices and wraps; everything else to the nearest 5 g
 const scale=(ing,f)=>ing.map(([i,g])=>{const u=F[i].u;return[i,u?Math.max(1,Math.round(g*f/u))*u:g<12?Math.max(1,Math.round(g*f)):Math.max(5,Math.round(g*f/5)*5)]});
