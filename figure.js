@@ -4,10 +4,11 @@ const Fig=(()=>{
 const n=v=>+v.toFixed(1),mir=p=>p.map(([x,y])=>[-x,y]).reverse();
 // smooth closed outline through points
 const loop=P=>{const L=P.length,q=i=>P[(i+L)%L];let d=`M${n(P[0][0])} ${n(P[0][1])}`;for(let i=0;i<L;i++){const a=q(i-1),b=q(i),c=q(i+1),e=q(i+2);d+=`C${n(b[0]+(c[0]-a[0])/6)} ${n(b[1]+(c[1]-a[1])/6)} ${n(c[0]-(e[0]-b[0])/6)} ${n(c[1]-(e[1]-b[1])/6)} ${n(c[0])} ${n(c[1])}`}return d+'Z'};
-function shape(bmi,sex,m){const t=Math.max(-.1,Math.min(1.35,(bmi-21)/19)),f=sex==='f'?1:0;
-const sh=41+8*t-6*f+5*m,ch=30+19*t-3*f+5*m,// waist against shoulder width follows typical tape measurements: about .58 when lean, .68 at BMI 30, .8 at BMI 40
-wa=25+12*t+13*t*t-3*f-m,be=(f?28:27)+12.3*t+17*t*t-m,hi=28+11*t+15*t*t+5*f,th=15+10.5*t+2*m,ca=8.5+4.5*t+m,up=8.5+5.5*t+2.6*m,fo=6.5+3.5*t+1*m;
-return{t,f,sh,ch,wa,be,hi,th,ca,up,fo,nk:9+5.5*t+2*m,hw:17+4.5*t,hj:19+2.5*t}}
+function shape(bmi,sex,m,w=0){const t=Math.max(-.1,Math.min(1.35,(bmi-21)/19)),f=sex==='f'?1:0;
+// w = broad build: the same weight sits on wider shoulders and chest, so a little less of it is waist
+const sh=41+8*t-6*f+5*m+6*w,ch=30+19*t-3*f+5*m+4*w,// waist against shoulder width follows typical tape measurements: about .58 when lean, .68 at BMI 30, .8 at BMI 40
+wa=25+12*t+13*t*t-3*f-m-w,be=(f?28:27)+12.3*t+17*t*t-m-1.5*w,hi=28+11*t+15*t*t+5*f,th=15+10.5*t+2*m,ca=8.5+4.5*t+m,up=8.5+5.5*t+2.6*m+1.2*w,fo=6.5+3.5*t+1*m;
+return{t,f,sh,ch,wa,be,hi,th,ca,up,fo,nk:9+5.5*t+2*m+1.5*w,hw:17+4.5*t,hj:19+2.5*t}}
 function paths(s){const{sh,ch,wa,be,hi,th,ca,up,fo,nk}=s,
 torso=[[nk,64],[sh*.72,70],[sh,80],[ch+3,101],[wa,128],[be,149],[Math.min(hi,be+2),170],[Math.min(hi,be+2)-1,184],[hi*.6,189],[hi*.2,190]],
 shorts=[[hi-7,172],[hi,187],[th*1.95+1,222],[3.5,224],[0,198]],
@@ -17,8 +18,8 @@ const arm=[[ax-up*.9,80],[ax+up*.55,77],[hx+up*.62,118],[hx+fo*1.15,140],[hx+fo*
 const sl=[[ax-up*1.1,77],[ax+up*.5,75.500],[(ax+hx)/2+up*1.25+2,105],[hx+up*.78,117],[hx-up*1.05,121]];
 return{torso:[...torso,...mir(torso)],shorts:[...shorts,...mir(shorts.slice(0,4))],leg,arm,sl,hx,c}}
 let id=0;
-return(bmi,{sex='m',m=0,from=null,label='',h=''}={})=>{const s=shape(bmi,sex,m),p=paths(s),u='fg'+(++id),two=f=>f+`<g transform="scale(-1 1)">${f}</g>`;
-const g=from&&from-bmi>1?(()=>{const a=shape(from,sex,0),b=paths(a);return`<g fill="none" stroke="#cfe2ff" stroke-opacity=".55" stroke-width="1.400" stroke-dasharray="3 4">${two(`<path d="${loop(b.arm)}"/>`)}<path d="${loop(b.torso)}"/></g>`})():'';
+return(bmi,{sex='m',m=0,w=0,from=null,label='',h=''}={})=>{const s=shape(bmi,sex,m,w),p=paths(s),u='fg'+(++id),two=f=>f+`<g transform="scale(-1 1)">${f}</g>`;
+const g=from&&from-bmi>1?(()=>{const a=shape(from,sex,0,w),b=paths(a);return`<g fill="none" stroke="#cfe2ff" stroke-opacity=".55" stroke-width="1.400" stroke-dasharray="3 4">${two(`<path d="${loop(b.arm)}"/>`)}<path d="${loop(b.torso)}"/></g>`})():'';
 const face=`<ellipse cx="0" cy="38" rx="${n(s.hw)}" ry="${n(s.hj+3)}" fill="url(#${u}k)"/>${s.t>.55?`<path d="M${n(-s.hw*.5)} ${n(58+s.t*1.5)}Q0 ${n(63+s.t*3)} ${n(s.hw*.5)} ${n(58+s.t*1.5)}" fill="none" stroke="#5d86c4" stroke-opacity=".6" stroke-width="1.300" stroke-linecap="round"/>`:''}<path d="${s.f?`M${n(-s.hw-3)} 58Q${n(-s.hw-6)} 12 0 13Q${n(s.hw+6)} 12 ${n(s.hw+3)} 58Q${n(s.hw-1)} 52 ${n(s.hw-1)} 36Q6 32 -4 24Q-10 34 ${n(-s.hw+1)} 36Q${n(-s.hw+1)} 52 ${n(-s.hw-3)} 58Z`:`M${n(-s.hw-.5)} 35Q${n(-s.hw-2)} 13 0 13Q${n(s.hw+2)} 13 ${n(s.hw+.5)} 35Q${n(s.hw-2)} 27 ${n(s.hw*.55)} 25Q0 28 ${n(-s.hw*.6)} 25Q${n(-s.hw+2)} 27 ${n(-s.hw-.5)} 35Z`}" fill="#16366f"/><circle cx="-6.500" cy="39" r="1.700" fill="#16366f"/><circle cx="6.500" cy="39" r="1.700" fill="#16366f"/><path d="M-5.500 47Q0 51.500 5.500 47" fill="none" stroke="#16366f" stroke-width="1.600" stroke-linecap="round"/>`;
 const bl=s.t>.6?`<path d="M${n(-s.be*.62)} ${n(158+s.t*3)}Q0 ${n(164+s.t*9)} ${n(s.be*.62)} ${n(158+s.t*3)}" fill="none" stroke="#6f97d6" stroke-opacity="${n(Math.min(.7,(s.t-.5)*1.5))}" stroke-width="2" stroke-linecap="round"/>`:'',mu=m||s.t<.5?`<path d="M${n(-s.ch*.66)} 99Q${n(-s.ch*.3)} 107 0 101Q${n(s.ch*.3)} 107 ${n(s.ch*.66)} 99" fill="none" stroke="#6f97d6" stroke-opacity="${m?.75:.4}" stroke-width="1.800" stroke-linecap="round"/>`:'';
 const vw=Math.ceil(Math.max(96,p.hx+s.fo*1.2+4));return`<svg class="figr" viewBox="${-vw} 6 ${vw*2} ${label===null?306:346}" role="img" aria-label="${h||'Drawn figure on weighing scales'}"><defs><linearGradient id="${u}k" x1="0" x2="1"><stop stop-color="#b9d3fa"/><stop offset=".5" stop-color="#9dc0f4"/><stop offset="1" stop-color="#6f9be0"/></linearGradient><linearGradient id="${u}s" x1="0" x2="1" y2=".3"><stop stop-color="#fff"/><stop offset=".6" stop-color="#e6effd"/><stop offset="1" stop-color="#b4cdf3"/></linearGradient><linearGradient id="${u}b" x1="0" x2="1"><stop stop-color="#3a72dd"/><stop offset=".5" stop-color="#2a5cc2"/><stop offset="1" stop-color="#173f94"/></linearGradient><linearGradient id="${u}p" y2="1" x2="0"><stop stop-color="#f4f9ff"/><stop offset="1" stop-color="#a9c5ef"/></linearGradient></defs>
