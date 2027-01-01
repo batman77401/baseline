@@ -35,5 +35,10 @@ const SES=[
 {id:'B',n:'Full body: hinge and pull',gym:'rdl 3,pull 3,ohp 3,legp 2,plank 2,curl 2',home:'hinge 3,brow 3,pike 3,split 2,plank 2,bcurl 2'},
 {id:'C',n:'Full body: strong all over',gym:'legp 3,incl 3,frow 3,rdl 2,tri 2,calf 2',home:'split 3,push 3,brow 3,hinge 2,dip 2,calf 2'},
 {id:'D',n:'Upper body',gym:'press 3,pull 3,ohp 2,row 2,curl 3,tri 3,fpull 2',home:'push 3,brow 3,pike 3,dip 2,bcurl 3,sup 2'},
-{id:'E',n:'Easy fitness and core',gym:'bike 1,dead 3,plank 3,calf 2,stretch 1',home:'march 1,dead 3,plank 3,calf 2,stretch 1'}];
+{id:'E',n:'Easy fitness and core',gym:'bike 1,dead 3,plank 3,calf 2,stretch 1',home:'march 1,dead 3,plank 3,calf 2,stretch 1'},
+// phase 2: upper and lower twice a week, so every muscle gets trained twice
+{id:'U1',n:'Upper body: press focus',gym:'press 4,row 4,ohp 3,pull 3,tri 3,curl 2',home:'push 4,brow 4,pike 3,sup 2,dip 3,bcurl 3'},
+{id:'L1',n:'Lower body: squat focus',gym:'gsq 4,rdl 3,legp 3,lcurl 3,calf 3,dead 3',home:'split 4,hinge 3,box 3,bridge 3,calf 3,dead 3'},
+{id:'U2',n:'Upper body: back focus',gym:'pull 4,incl 4,frow 3,fpull 3,curl 3,tri 2',home:'brow 4,push 4,sup 3,pike 3,bcurl 3,dip 2'},
+{id:'L2',n:'Lower body: hinge focus',gym:'rdl 4,legp 4,lcurl 3,gsq 2,calf 3,plank 3',home:'hinge 4,split 3,bridge 4,box 2,calf 3,plank 3'}];
 for(const s of SES)for(const w of['gym','home'])s[w]=s[w].split(',').map(x=>{const[i,n]=x.split(' ');return[i,+n]});

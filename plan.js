@@ -8,19 +8,24 @@ const week=(p,k)=>Math.max(1,Math.floor(gap(p.from,k)/7)+1);
 // holds = weeks he chose to repeat. Each one pushes every later step back by a week.
 const stage=(p,w)=>w-(p.holds||[]).filter(h=>h<w).length;
 const PEAK=TOP/STEP;
-function km(p,k){if(k<p.from)return 0;const s=stage(p,week(p,k));if(s<=PEAK)return s*STEP;return D(k).getDay()===6?TOP:12}
+// phase 2 is the muscle building phase. It starts the day after the goal date, unless he turns it off
+const bulkFrom=p=>p.bulk===false?null:add(p.end,1),build=(p,k)=>{const b=bulkFrom(p);return!!b&&k>=b},bulkWeek=(p,k)=>Math.floor(gap(bulkFrom(p),k)/7)+1,BWEEKS=26,BKM=6,BDAYS=[1,2,4,5];
+const last=p=>p.bulk===false?p.end:add(p.end,BWEEKS*7),daysOn=(p,k)=>build(p,k)?p.days2||BDAYS:p.days;
+function km(p,k){if(k<p.from)return 0;if(build(p,k))return BKM;const s=stage(p,week(p,k));if(s<=PEAK)return s*STEP;return D(k).getDay()===6?TOP:12}
 const peakWeek=p=>{let w=1;while(stage(p,w)<PEAK)w++;return w};
-const gym=(p,k)=>k>=p.from&&p.days.includes(D(k).getDay());
+const gym=(p,k)=>k>=p.from&&daysOn(p,k).includes(D(k).getDay());
 // Mifflin-St Jeor for rest, a sitting-day multiplier, then walking (about 0.5 kcal per kg per km on top) and lifting
 const bmr=(p,kg)=>10*kg+6.25*p.cm-5*p.age+(p.sex==='m'?5:-161);
 const walkKcal=(kg,d)=>.5*kg*d;
 const burn=(p,kg,k,d=km(p,k))=>bmr(p,kg)*p.act+walkKcal(kg,d)+(gym(p,k)?150:0);
 const floor=p=>p.sex==='m'?1800:1400;
 function sim(p,lb,from,K,days){let kg=lb*KG;const o=[{d:from,l:lb}];for(let i=0;i<days;i++){const k=add(from,i);kg-=(burn(p,kg,k)-K)/7700;o.push({d:add(k,1),l:kg/KG})}return o}
+// building: back up to what holds his weight over 2 weeks, then about 250 over, which is roughly half a pound a week
+function bulk(p,lb,k){const w=bulkWeek(p,k),hold=lb>p.goal+7;let m=0;for(let i=0;i<7;i++)m+=burn(p,lb*KG,add(k,i))/7;const up=(w===1?-300:w===2||hold?0:250)+(w>2?p.adj||0:0);return{k:Math.max(floor(p),Math.round((m+up)/50)*50),even:Math.round(m/50)*50,up,w,build:true,over:lb>p.goal+7,n:0}}
 // one steady number a day that lands on the goal on the goal date, never under the floor
-function solve(p,lb,from){const n=gap(from,p.end),lo0=floor(p);if(lb<=p.goal)return{k:Math.round(burn(p,lb*KG,from,0)/50)*50,keep:true,floor:false,n};if(n<7)return{k:Math.max(lo0,Math.round((burn(p,lb*KG,from)-1000)/50)*50),floor:false,late:true,n};
+function solve(p,lb,from){if(build(p,from))return bulk(p,lb,from);const n=gap(from,p.end),lo0=floor(p);if(lb<=p.goal)return{k:Math.round(burn(p,lb*KG,from,0)/50)*50,keep:true,floor:false,n};if(n<7)return{k:Math.max(lo0,Math.round((burn(p,lb*KG,from)-1000)/50)*50),floor:false,late:true,n};
 let a=500,b=6000;for(let i=0;i<30;i++){const m=(a+b)/2;sim(p,lb,from,m,n).at(-1).l>p.goal?b=m:a=m}const want=Math.floor(a/50)*50;return{k:Math.max(lo0,want),want,floor:want<lo0,n}}
 // first date the goal is reached at a given intake, looking up to 2 years ahead
 function reach(p,lb,from,K){const r=sim(p,lb,from,K,730).find(x=>x.l<=p.goal);return r?r.d:null}
-return{dk,D,add,gap,KG,TOP,STEP,PEAK,week,stage,km,peakWeek,gym,bmr,burn,walkKcal,floor,sim,solve,reach}})();
+return{bulkFrom,build,bulkWeek,bulk,BWEEKS,BKM,last,daysOn,dk,D,add,gap,KG,TOP,STEP,PEAK,week,stage,km,peakWeek,gym,bmr,burn,walkKcal,floor,sim,solve,reach}})();
 if(typeof module!=='undefined')module.exports=Plan;
