@@ -65,3 +65,4 @@ dialog{border:1.5px solid #7ba6e4;border-radius:22px;background:#152a56;color:va
 .li.fu{justify-content:flex-start;flex:none}.fu svg{width:42px;flex:none}.fu>span:last-child{color:var(--ink);text-align:left}.fu b{font-weight:600}
 @media(max-width:480px){#nav button{font-size:10px}#nav{padding:3px}}
 @media(min-width:1080px){.food{grid-template:"m s b" 1.35fr "m s t" 1fr/1.15fr 1fr 1fr}.food>.c{overflow:auto}.shop{flex:1;min-height:0}.best svg{width:40px}.sup.best{flex:none}}
+.tw{display:grid;grid-template-columns:78px 78px;gap:6px}.tw b{font-weight:600;color:var(--ice)}

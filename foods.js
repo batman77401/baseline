@@ -64,6 +64,7 @@ honey|Honey|320|0.4|80|0|Cupboard
 seeds|Pumpkin seeds|570|28|13|46|Cupboard
 nuts|Almonds|610|21|7|53|Cupboard
 crack|Rye crispbread|335|9|66|1.5|Cupboard|10|cracker
+voil|Vegetable oil|900|0|0|100|Cupboard
 oil|Olive oil|880|0|0|100|Cupboard
 soy|Soy sauce|60|8|6|0|Cupboard
 chsauce|Sweet chilli sauce|220|0.5|53|0.3|Cupboard
@@ -134,5 +135,18 @@ const R=[
 ['s3','snack','Apple and peanut butter','apple 140,pb 25,yog 100',2,'Slice the apple and dip it.'],
 ['s4','snack','Cottage cheese crispbreads','crack 30,cott 200,tom 80',4,'Spread, slice, black pepper.'],
 ['s5','snack','Boiled eggs and an orange','egg 110,orange 150',10,'Boil the eggs for 8 minutes, then cool under the tap.'],
-['s6','snack','Protein bar and an apple','pbar 60,apple 140',0,'Keep one in the car or your bag.']
+['s6','snack','Protein bar and an apple','pbar 60,apple 140',0,'Keep one in the car or your bag.'],
+['e1','breakfast','Banana overnight oats','oats 70,yog 250,milk 120,banana 110',5,'Stir the oats, yoghurt and milk together in a tub and leave it in the fridge overnight.|Slice the banana on top in the morning.'],
+['e2','breakfast','Scrambled eggs on toast','egg 165,bread 80,milk 30,voil 3',8,'Beat the eggs with the milk.|Cook them slowly in the oil, stirring, until they are just set.|Pile onto the toast with black pepper.'],
+['f1','lunch','Lentil soup and cheese on toast','lentil 75,carrot 100,ctom 200,onp 2,bread 80,ched 30',30,'Simmer the lentils, grated carrot, tomatoes, onion powder and 400 ml of stock for 25 minutes.|Blend it until smooth.|Grill the cheese on the toast and dunk it.'],
+['f2','lunch','Jacket potato, beans and cheese','potato 380,beans 205,ched 30',12,'Prick the potato and microwave it for 10 to 12 minutes, turning it halfway.|Warm the beans.|Split the potato, pile on the beans and top with the cheese.'],
+['f3','lunch','Egg fried rice','rice 250,egg 165,peas 100,carrot 50,soy 10,voil 6',12,'Fry the grated carrot and peas in the oil for 3 minutes.|Add cold cooked rice and fry until it is steaming hot all the way through.|Push it to one side, scramble the eggs in the gap, then mix in the soy sauce.'],
+['g1','dinner','Chicken thigh tray bake','thigh 180,potato 320,carrot 120,broc 100,voil 6',45,'Heat the oven to 200C, or 180C fan.|Toss the chicken, chopped potatoes and carrots with the oil, garlic powder and paprika on one tray.|Roast for 40 minutes, until the chicken is cooked through. Add the broccoli for the last 15.'],
+['g2','dinner','Big batch chilli','beef 50,lentil 60,kidney 120,ctom 200,carrot 60,rice 200,onp 3',40,'Brown the mince, then add chilli powder, paprika, garlic and onion powder.|Add the lentils, grated carrot, tomatoes, beans and a mug of water.|Simmer for 30 minutes, until the lentils are soft. Serve on the rice.'],
+['g3','dinner','Lentil and beef bolognese','beef 50,lentil 65,ctom 200,carrot 80,pasta 85,ched 15,onp 3',40,'Brown the mince, then add the grated carrot, garlic and onion powder.|Add the lentils, tomatoes, dried herbs and a mug of water. Simmer for 30 minutes.|Toss with the pasta and top with the cheese.'],
+['g4','dinner','Chicken and lentil curry','thigh 140,lentil 45,ctom 200,paste 25,yog 60,peas 80,rice 200,onp 3',35,'Chop the chicken and brown it, then stir in the curry paste and onion powder for a minute.|Add the lentils, tomatoes and a mug of water. Simmer for 25 minutes, until the chicken is cooked through.|Add the peas for the last 3 minutes. Take it off the heat, stir in the yoghurt and serve on the rice.'],
+['g5','dinner','Turkey pasta bake','turkey 110,pasta 80,ctom 200,peas 80,ched 25,onp 3',35,'Brown the turkey with garlic, onion powder and dried herbs until cooked through.|Add the tomatoes and peas and simmer while the pasta cooks.|Mix it together in a dish, top with the cheese and bake at 200C, or 180C fan, for 15 minutes.'],
+['h1','snack','Yoghurt and banana','yog 300,banana 110',2,'Slice the banana over the yoghurt.'],
+['h2','snack','Boiled eggs and an apple','egg 110,apple 140',10,'Boil the eggs for 8 minutes, then cool them under the tap.'],
+['h3','snack','Peanut butter toast and milk','bread 40,pb 20,milk 200',3,'Toast, spread, and pour a glass of milk.']
 ].map(([id,m,n,ing,min,how])=>({id,m,n,min,how:how.split('|'),ing:ing.split(',').map(x=>{const[i,g]=x.split(' ');return[i,+g]})}));

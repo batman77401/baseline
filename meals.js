@@ -8,18 +8,24 @@ const WK=[
 {breakfast:AB('b4','b2'),lunch:AABB('l4','l2'),dinner:D3('d4','d8','d7'),snack:AB('s2','s1')},
 {breakfast:AB('b1','b2'),lunch:AABB('l5','l4'),dinner:D3('d2','d7','d4'),snack:AB('s2','s5')},
 {breakfast:AB('b4','b1'),lunch:AABB('l3','l2'),dinner:D3('d1','d8','d2'),snack:AB('s1','s2')}];
+// the budget four weeks: cheap protein, and the same few things bought in bulk and used up
+const BUD=[
+{breakfast:AB('e1','e2'),lunch:AABB('f1','f2'),dinner:D3('g3','g1','g2'),snack:AB('h1','h1')},
+{breakfast:AB('e1','e2'),lunch:AABB('f3','f1'),dinner:D3('g4','g3','g1'),snack:AB('h1','h2')},
+{breakfast:AB('e1','e2'),lunch:AABB('f2','f1'),dinner:D3('g4','g5','g5'),snack:AB('h1','h1')},
+{breakfast:AB('e1','e2'),lunch:AABB('f2','f3'),dinner:D3('g2','g1','g3'),snack:AB('h1','h1')}];
 const SLOT=['breakfast','lunch','dinner','snack'],by=Object.fromEntries(R.map(r=>[r.id,r]));
 const SHAKE={id:'shake',m:'shake',n:'Protein shake with water',min:1,how:['Shake one scoop with cold water.'],ing:[['whey',30]]};
 const kc=ing=>ing.reduce((a,[i,g])=>a+F[i].k*g/100,0),pr=ing=>ing.reduce((a,[i,g])=>a+F[i].p*g/100,0);
 // whole eggs, slices and wraps; everything else to the nearest 5 g
 const scale=(ing,f)=>ing.map(([i,g])=>{const u=F[i].u;return[i,u?Math.max(1,Math.round(g*f/u))*u:g<12?Math.max(1,Math.round(g*f)):Math.max(5,Math.round(g*f/5)*5)]});
-const ids=(w,i,swap={})=>Object.fromEntries(SLOT.map(s=>[s,by[swap[s]]?.m===s?swap[s]:WK[(w-1)%4][s][i]]));
+const ids=(w,i,swap={},bud)=>Object.fromEntries(SLOT.map(s=>[s,by[swap[s]]?.m===s?swap[s]:(bud?BUD:WK)[(w-1)%4][s][i]]));
 // size the day's meals to the calorie target, and add a shake if that leaves protein short
-function dayMenu(w,i,K,P,swap){const rs=Object.values(ids(w,i,swap)).map(x=>by[x]);const fit=(list,K)=>{let best,gap=1e9;for(let f=.35;f<2.6;f+=.01){const o=list.map(r=>scale(r.ing,f)),d=Math.abs(o.reduce((a,x)=>a+kc(x),0)-K);if(d<gap){gap=d;best=o}}
+function dayMenu(w,i,K,P,swap,bud){const rs=Object.values(ids(w,i,swap,bud)).map(x=>by[x]);const fit=(list,K)=>{let best,gap=1e9;for(let f=.35;f<2.6;f+=.01){const o=list.map(r=>scale(r.ing,f)),d=Math.abs(o.reduce((a,x)=>a+kc(x),0)-K);if(d<gap){gap=d;best=o}}
 // whole eggs and wraps leave a gap, so make it up with the plain filling stuff
 for(const i of['rice','potato','oats','pasta','noodle','yog','milk']){const g=K-best.reduce((a,x)=>a+kc(x),0);if(Math.abs(g)<20)break;const x=best.flat().find(y=>y[0]===i);if(x)x[1]=Math.max(Math.ceil(x[1]*.12)*5,Math.min(Math.floor(x[1]*.28)*5,Math.round((x[1]+g/F[i].k*100)/5)*5))}
 return best};
-let o=fit(rs,K),p=o.reduce((a,x)=>a+pr(x),0);const sh=p<P-12;if(sh)o=fit(rs,K-kc(SHAKE.ing));const out=rs.map((r,j)=>({slot:r.m,id:r.id,n:r.n,min:r.min,how:r.how,ing:o[j],k:kc(o[j]),p:pr(o[j])}));if(sh)out.push({slot:'shake',id:'shake',n:SHAKE.n,min:1,how:SHAKE.how,ing:SHAKE.ing,k:kc(SHAKE.ing),p:pr(SHAKE.ing)});
+let o=fit(rs,K),p=o.reduce((a,x)=>a+pr(x),0);const sh=!bud&&p<P-12;if(sh)o=fit(rs,K-kc(SHAKE.ing));const out=rs.map((r,j)=>({slot:r.m,id:r.id,n:r.n,min:r.min,how:r.how,ing:o[j],k:kc(o[j]),p:pr(o[j])}));if(sh)out.push({slot:'shake',id:'shake',n:SHAKE.n,min:1,how:SHAKE.how,ing:SHAKE.ing,k:kc(SHAKE.ing),p:pr(SHAKE.ing)});
 return out}
 // what you buy: pack size in grams as sold, how much bought weight makes 1 g as eaten, price, keeps for weeks (1) or not
 const P={};`chicken|Chicken breast fillets|1000|1 kg|1.35|6.69|0|Meat and fish
@@ -78,6 +84,7 @@ pb|Peanut butter|340|340 g|1|1.29|1|Cupboard
 honey|Honey|340|340 g|1|0.99|1|Cupboard
 seeds|Pumpkin seeds|150|150 g|1|1.29|1|Cupboard
 crack|Rye crispbread|200|200 g|1|0.99|1|Cupboard
+voil|Vegetable oil|1000|1 litre|1|1.79|1|Cupboard
 oil|Olive oil|500|500 ml|1|3.69|1|Cupboard
 soy|Soy sauce|150|150 ml|1|0.69|1|Cupboard
 chsauce|Sweet chilli sauce|250|250 ml|1|0.99|1|Cupboard
@@ -86,6 +93,12 @@ caesar|Light Caesar dressing|250|250 ml|1|1.09|1|Cupboard
 paste|Tikka curry paste|200|200 g|1|1.35|1|Cupboard
 onp|Onion powder|50|50 g|1|0.85|1|Cupboard`.split('\n').forEach(l=>{const[i,n,g,t,f,c,keep,a]=l.split('|');P[i]={i,n,g:+g,t,f:+f,c:+c,keep:+keep,a}});
 const AISLE=['Meat and fish','Fridge','Fruit and veg','Bakery','Freezer','Cupboard'];
-function shop(days,price={}){const need={};for(const d of days)for(const m of d)for(const[i,g]of m.ing)need[i]=(need[i]||0)+g*P[i].f;const l=Object.keys(need).map(i=>{const x=P[i],q=Math.max(1,Math.ceil(need[i]/x.g-.06)),c=price[i]??x.c;return{...x,need:need[i],q,each:c,cost:q*c}});return AISLE.map(a=>({a,l:l.filter(x=>x.a===a).sort((p,q)=>p.keep-q.keep||q.cost-p.cost)})).filter(x=>x.l.length)}
-return{WK,SLOT,by,dayMenu,shop,P,kc,pr,AISLE}})();
+const needs=days=>{const o={};for(const d of days)for(const m of d)for(const[i,g]of m.ing)o[i]=(o[i]||0)+g*P[i].f;return o};
+const packs=(n,x)=>Math.max(1,Math.ceil(n/x.g-.06));
+// have = what should still be in the cupboard from earlier weeks, so it is not bought twice
+function shop(days,price={},have={}){const need=needs(days),still=[],l=[];for(const i of Object.keys(need)){const x=P[i],n=need[i]-(have[i]||0);if(have[i]&&n<=x.g*.06){still.push(x.n);continue}const q=packs(n,x),c=price[i]??x.c;l.push({...x,need:need[i],q,each:c,cost:q*c})}const g=AISLE.map(a=>({a,l:l.filter(x=>x.a===a).sort((p,q)=>p.keep-q.keep||q.cost-p.cost)})).filter(x=>x.l.length);g.still=still;return g}
+// carry one week forward: only cupboard things he ticked as bought are counted
+function carry(have,days,got){const need=needs(days),o={...have};for(const i in need){if(!P[i].keep)continue;const s=(have[i]||0),n=need[i]-s;if(got[i])o[i]=s+packs(n,P[i])*P[i].g;o[i]=Math.max(0,(o[i]||0)-need[i])}return o}
+const cost=(ing,price={})=>ing.reduce((a,[i,g])=>a+g*P[i].f/P[i].g*(price[i]??P[i].c),0);
+return{WK,BUD,cost,carry,SLOT,by,dayMenu,shop,P,kc,pr,AISLE}})();
 if(typeof module!=='undefined')module.exports=Meals;
