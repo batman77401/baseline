@@ -81,7 +81,7 @@ crack|Rye crispbread|200|200 g|1|0.99|1|Cupboard
 oil|Olive oil|500|500 ml|1|3.69|1|Cupboard
 soy|Soy sauce|150|150 ml|1|0.69|1|Cupboard
 chsauce|Sweet chilli sauce|250|250 ml|1|0.99|1|Cupboard
-salsa|Tomato salsa|300|300 g|1|0.95|1|Cupboard
+salsa|Smooth salsa, no onion bits|300|300 g|1|0.95|1|Cupboard
 caesar|Light Caesar dressing|250|250 ml|1|1.09|1|Cupboard
 paste|Tikka curry paste|200|200 g|1|1.35|1|Cupboard
 onp|Onion powder|50|50 g|1|0.85|1|Cupboard`.split('\n').forEach(l=>{const[i,n,g,t,f,c,keep,a]=l.split('|');P[i]={i,n,g:+g,t,f:+f,c:+c,keep:+keep,a}});
