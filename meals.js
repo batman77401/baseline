@@ -15,6 +15,8 @@ const BUD=[
 {breakfast:AB('e1','e2'),lunch:AABB('f2','f1'),dinner:D3('g4','g5','g5'),snack:AB('h1','h1')},
 {breakfast:AB('e1','e2'),lunch:AABB('f2','f3'),dinner:D3('g2','g1','g3'),snack:AB('h1','h1')}];
 const SLOT=['breakfast','lunch','dinner','snack'],by=Object.fromEntries(R.map(r=>[r.id,r]));
+// the cheapest protein there is: about £1.50 per 100 g of protein, against over £3 for powder
+const POT={id:'pot',m:'shake',n:'Extra pot of yoghurt',min:1,how:['Have it after weights, or before bed.'],ing:[['yog',220]]};
 const SHAKE={id:'shake',m:'shake',n:'Protein shake with water',min:1,how:['Shake one scoop with cold water.'],ing:[['whey',30]]};
 const kc=ing=>ing.reduce((a,[i,g])=>a+F[i].k*g/100,0),pr=ing=>ing.reduce((a,[i,g])=>a+F[i].p*g/100,0);
 // whole eggs, slices and wraps; everything else to the nearest 5 g
@@ -25,7 +27,7 @@ function dayMenu(w,i,K,P,swap,bud){const rs=Object.values(ids(w,i,swap,bud)).map
 // whole eggs and wraps leave a gap, so make it up with the plain filling stuff
 for(const i of['rice','potato','oats','pasta','noodle','yog','milk']){const g=K-best.reduce((a,x)=>a+kc(x),0);if(Math.abs(g)<20)break;const x=best.flat().find(y=>y[0]===i);if(x)x[1]=Math.max(Math.ceil(x[1]*.12)*5,Math.min(Math.floor(x[1]*.28)*5,Math.round((x[1]+g/F[i].k*100)/5)*5))}
 return best};
-let o=fit(rs,K),p=o.reduce((a,x)=>a+pr(x),0);const sh=!bud&&p<P-12;if(sh)o=fit(rs,K-kc(SHAKE.ing));const out=rs.map((r,j)=>({slot:r.m,id:r.id,n:r.n,min:r.min,how:r.how,ing:o[j],k:kc(o[j]),p:pr(o[j])}));if(sh)out.push({slot:'shake',id:'shake',n:SHAKE.n,min:1,how:SHAKE.how,ing:SHAKE.ing,k:kc(SHAKE.ing),p:pr(SHAKE.ing)});
+let o=fit(rs,K),p=o.reduce((a,x)=>a+pr(x),0);const X=bud?{...POT,ing:[['yog',Math.round(Math.max(150,Math.min(350,(P-p)*12))/10)*10]]}:SHAKE,sh=p<P-(bud?4:12);if(sh)o=fit(rs,K-kc(X.ing));const out=rs.map((r,j)=>({slot:r.m,id:r.id,n:r.n,min:r.min,how:r.how,ing:o[j],k:kc(o[j]),p:pr(o[j])}));if(sh)out.push({slot:'shake',id:X.id,n:X.n,min:1,how:X.how,ing:X.ing,k:kc(X.ing),p:pr(X.ing)});
 return out}
 // what you buy: pack size in grams as sold, how much bought weight makes 1 g as eaten, price, keeps for weeks (1) or not
 const P={};`chicken|Chicken breast fillets|1000|1 kg|1.35|6.69|0|Meat and fish
@@ -94,9 +96,9 @@ paste|Tikka curry paste|200|200 g|1|1.35|1|Cupboard
 onp|Onion powder|50|50 g|1|0.85|1|Cupboard`.split('\n').forEach(l=>{const[i,n,g,t,f,c,keep,a]=l.split('|');P[i]={i,n,g:+g,t,f:+f,c:+c,keep:+keep,a}});
 const AISLE=['Meat and fish','Fridge','Fruit and veg','Bakery','Freezer','Cupboard'];
 const needs=days=>{const o={};for(const d of days)for(const m of d)for(const[i,g]of m.ing)o[i]=(o[i]||0)+g*P[i].f;return o};
-const packs=(n,x)=>Math.max(1,Math.ceil(n/x.g-.06));
+const packs=(n,x)=>Math.max(1,Math.ceil(n/x.g-.08));
 // have = what should still be in the cupboard from earlier weeks, so it is not bought twice
-function shop(days,price={},have={}){const need=needs(days),still=[],l=[];for(const i of Object.keys(need)){const x=P[i],n=need[i]-(have[i]||0);if(have[i]&&n<=x.g*.06){still.push(x.n);continue}const q=packs(n,x),c=price[i]??x.c;l.push({...x,need:need[i],q,each:c,cost:q*c})}const g=AISLE.map(a=>({a,l:l.filter(x=>x.a===a).sort((p,q)=>p.keep-q.keep||q.cost-p.cost)})).filter(x=>x.l.length);g.still=still;return g}
+function shop(days,price={},have={}){const need=needs(days),still=[],l=[];for(const i of Object.keys(need)){const x=P[i],n=need[i]-(have[i]||0);if(have[i]&&n<=x.g*.08){still.push(x.n);continue}const q=packs(n,x),c=price[i]??x.c;l.push({...x,need:need[i],q,each:c,cost:q*c})}const g=AISLE.map(a=>({a,l:l.filter(x=>x.a===a).sort((p,q)=>p.keep-q.keep||q.cost-p.cost)})).filter(x=>x.l.length);g.still=still;return g}
 // carry one week forward: only cupboard things he ticked as bought are counted
 function carry(have,days,got){const need=needs(days),o={...have};for(const i in need){if(!P[i].keep)continue;const s=(have[i]||0),n=need[i]-s;if(got[i])o[i]=s+packs(n,P[i])*P[i].g;o[i]=Math.max(0,(o[i]||0)-need[i])}return o}
 const cost=(ing,price={})=>ing.reduce((a,[i,g])=>a+g*P[i].f/P[i].g*(price[i]??P[i].c),0);
