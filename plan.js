@@ -16,10 +16,13 @@ function km(p,k){if(k<p.from)return 0;if(build(p,k))return BKM;const s=stage(p,w
 const S10=7,S15=38,steps=(p,k)=>{const n=gap(p.from,k);return n<S10?5000:build(p,k)||n<S15?1e4:15e3};
 const peakWeek=p=>{let w=1;while(stage(p,w)<PEAK)w++;return w};
 const gym=(p,k)=>k>=p.from&&daysOn(p,k).includes(D(k).getDay());
+// boxing: the days he picked, or 1 a week for the first 4 weeks and then 2, on days with no weights
+const boxDays=(p,k)=>p.box||[2,4,3,6,0,1,5].filter(d=>!daysOn(p,k).includes(d)).slice(0,build(p,k)||week(p,k)<5?1:2);
+const box=(p,k)=>k>=p.from&&boxDays(p,k).includes(D(k).getDay());
 // Mifflin-St Jeor for rest, a sitting-day multiplier, then walking (about 0.5 kcal per kg per km on top) and lifting
 const bmr=(p,kg)=>10*kg+6.25*p.cm-5*p.age+(p.sex==='m'?5:-161);
 const walkKcal=(kg,d)=>.5*kg*d;
-const burn=(p,kg,k,d=km(p,k))=>bmr(p,kg)*p.act+walkKcal(kg,d)+(gym(p,k)?150:0);
+const burn=(p,kg,k,d=km(p,k))=>bmr(p,kg)*p.act+walkKcal(kg,d)+(gym(p,k)?150:0)+(box(p,k)?250:0);
 const floor=p=>p.sex==='m'?1800:1400;
 function sim(p,lb,from,K,days){let kg=lb*KG;const o=[{d:from,l:lb}];for(let i=0;i<days;i++){const k=add(from,i);kg-=(burn(p,kg,k)-K)/7700;o.push({d:add(k,1),l:kg/KG})}return o}
 // building: back up to what holds his weight over 2 weeks, then about 250 over, which is roughly half a pound a week
@@ -29,5 +32,5 @@ function solve(p,lb,from){if(build(p,from))return bulk(p,lb,from);const n=gap(fr
 let a=500,b=6000;for(let i=0;i<30;i++){const m=(a+b)/2;sim(p,lb,from,m,n).at(-1).l>p.goal?b=m:a=m}const want=Math.floor(a/50)*50;return{k:Math.max(lo0,want),want,floor:want<lo0,n}}
 // first date the goal is reached at a given intake, looking up to 2 years ahead
 function reach(p,lb,from,K){const r=sim(p,lb,from,K,730).find(x=>x.l<=p.goal);return r?r.d:null}
-return{S10,S15,steps,bulkFrom,build,bulkWeek,bulk,BWEEKS,BKM,last,daysOn,dk,D,add,gap,KG,TOP,STEP,PEAK,week,stage,km,peakWeek,gym,bmr,burn,walkKcal,floor,sim,solve,reach}})();
+return{boxDays,box,S10,S15,steps,bulkFrom,build,bulkWeek,bulk,BWEEKS,BKM,last,daysOn,dk,D,add,gap,KG,TOP,STEP,PEAK,week,stage,km,peakWeek,gym,bmr,burn,walkKcal,floor,sim,solve,reach}})();
 if(typeof module!=='undefined')module.exports=Plan;
