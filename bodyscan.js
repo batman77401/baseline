@@ -3,8 +3,8 @@
 const BScan=(()=>{
 let seg=null,pose=null,loading=null;const DIR='bodyscan/',N=512;
 const load=()=>loading||(loading=(async()=>{const v=await import('./'+DIR+'vision_bundle.mjs'),fs={wasmLoaderPath:DIR+'vision_wasm_internal.js',wasmBinaryPath:DIR+'vision_wasm_internal.wasm'};
-seg=await v.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:DIR+'outline.tflite',delegate:'CPU'},runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true});
-pose=await v.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:DIR+'joints.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:1})})().catch(e=>{loading=null;throw e}));
+seg=await v.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:DIR+'outline.tflite',delegate:'CPU'},runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true,canvas:document.createElement('canvas')});// a plain canvas: Safari may refuse to draw on a hidden one
+pose=await v.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:DIR+'joints.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:1,canvas:document.createElement('canvas')})})().catch(e=>{loading=null;throw e}));
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c},cx=(c,r)=>c.getContext('2d',r?{willReadFrequently:true}:undefined);
 // a square view of the photo; past its edges the last line of pixels is stretched, so plain borders are not mistaken for a body
 function square(src,x,y,s){const c=cv(N,N),g=cx(c,1),k=N/s,W=src.width,H=src.height,X=-x*k,Y=-y*k,w=W*k,h=H*k;g.drawImage(src,X,Y,w,h);if(X>0)g.drawImage(src,0,0,1,H,0,Y,X+1,h);if(X+w<N)g.drawImage(src,W-1,0,1,H,X+w-1,Y,N-X-w+1,h);if(Y>0)g.drawImage(c,0,Math.ceil(Y),N,1,0,0,N,Y+1);if(Y+h<N)g.drawImage(c,0,Math.floor(Y+h)-2,N,1,0,Y+h-1,N,N-Y-h+1);return{c,in:[X,Y,X+w,Y+h]}}
